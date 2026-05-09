@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX: Daily Planet Assessment</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dp: {
+                            bg: '#f5f5dc',
+                            dark: '#1c1917',
+                            red: '#991b1b',
+                            blue: '#0284c7',
+                            text: '#44403c',
+                            muted: '#a8a29e'
+                        }
+                    },
+                    fontFamily: {
+                        news: ['Lora', 'serif'],
+                        hero: ['Anton', 'sans-serif'],
+                        base: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #d6d3d1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            background-image: radial-gradient(#a8a29e 2px, transparent 2px);
+            background-size: 30px 30px;
+        }
+
+        /* Mobile Container Simulation */
+        #mobile-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100dvh;
+            max-height: 850px;
+            background-color: #f5f5dc;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid #78716c;
+        }
+
+        @media (min-width: 480px) {
+            #mobile-container {
+                height: 90vh;
+                border-radius: 1rem;
+                border: 4px solid #1c1917;
+            }
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Screen Transitions */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            background-color: #f5f5dc;
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 10;
+        }
+        .screen.active { transform: translateX(0); z-index: 20; }
+        .screen.previous { transform: translateX(-100%); z-index: 10; }
+
+        /* Option Buttons (Newspaper Style) */
+        .option-btn {
+            background-color: #fafaf9;
+            border: 2px solid #78716c;
+            color: #1c1917;
+            font-family: 'Lora', serif;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+            padding: 1rem;
+            border-radius: 0.25rem;
+            width: 100%;
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+        }
+        .option-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+        .option-btn.selected {
+            border-color: #0284c7;
+            background-color: #e0f2fe;
+            box-shadow: 2px 2px 0px #0284c7;
+        }
+        .option-btn.correct { border-color: #16a34a; color: #14532d; background-color: #d1fae5; box-shadow: 2px 2px 0px #16a34a; }
+        .option-btn.wrong { border-color: #dc2626; color: #7f1d1d; background-color: #fee2e2; box-shadow: 2px 2px 0px #dc2626; }
+
+        /* Action Button */
+        .dp-btn {
+            background: #1c1917;
+            color: #ffffff;
+            font-family: 'Anton', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.2s;
+            width: 100%;
+            padding: 1.25rem;
+            border-radius: 0.25rem;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.4);
+        }
+        .dp-btn:hover:not(:disabled) {
+            background: #991b1b;
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.6);
+        }
+        .dp-btn:disabled {
+            background: #d6d3d1;
+            color: #78716c;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Typewriter font for feedback */
+        .typewriter { font-family: 'Courier Prime', monospace; }
+
+    </style>
+</head>
+<body>
+
+    <!-- DEVICE CONTAINER -->
+    <div id="mobile-container">
+
+        <!-- STATUS BAR -->
+        <div class="h-8 bg-dp-dark text-white flex justify-between items-center px-4 text-[10px] font-base z-50 shrink-0 uppercase tracking-widest border-b border-white/20">
+            <span>PRESS TERMINAL</span>
+            <div class="flex gap-3 items-center">
+                <span>METROPOLIS</span>
+                <span class="animate-pulse text-dp-red">● REC</span>
+            </div>
+        </div>
+
+        <!-- SCREEN 1: LOGIN -->
+        <div id="screen-login" class="screen active flex items-center justify-center p-8 text-center bg-[url('https://www.transparenttextures.com/patterns/lined-paper-2.png')]">
+            <div class="z-10 w-full flex flex-col items-center">
+                <div class="w-32 h-32 bg-white border-4 border-dp-dark flex items-center justify-center mb-10 shadow-[6px_6px_0px_#1c1917] transform -rotate-3">
+                    <span class="text-7xl z-10 drop-shadow-md">📰</span>
+                </div>
+                
+                <h2 class="font-hero text-lg tracking-[0.2em] text-dp-red mb-2 uppercase">The Daily Planet</h2>
+                <h1 class="font-news text-4xl font-black mb-6 text-dp-dark uppercase border-b-4 border-dp-dark pb-4">Editorial Test</h1>
+                <p class="font-base text-sm text-dp-text mb-12 leading-relaxed bg-white/80 p-4 rounded border border-dp-border italic shadow-sm">
+                    "Prove your journalistic skills. Fix the headlines and report on the Man of Steel."
+                </p>
+
+                <button onclick="startQuiz()" class="dp-btn text-xl">
+                    START WRITING
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: QUIZ -->
+        <div id="screen-quiz" class="screen flex flex-col bg-[url('https://www.transparenttextures.com/patterns/lined-paper-2.png')]">
+            <!-- Header -->
+            <header class="bg-white border-b-4 border-dp-dark p-4 shrink-0 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-dp-dark text-lg">📝</span>
+                    <span class="font-hero text-dp-dark uppercase tracking-widest text-lg mt-1" id="q-category">Grammar</span>
+                </div>
+                <span class="font-hero text-white bg-dp-red px-3 py-1 rounded text-lg" id="q-counter">1/15</span>
+            </header>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2 bg-dp-border shrink-0">
+                <div id="progress-bar" class="h-full bg-dp-blue transition-all duration-500" style="width: 0%;"></div>
+            </div>
+
+            <!-- Scrollable Content Area -->
+            <div class="flex-1 overflow-y-auto no-scrollbar p-6 flex flex-col relative">
+                
+                <!-- Question Text -->
+                <h2 id="q-text" class="text-2xl font-black text-dp-dark mb-8 leading-relaxed font-news bg-white p-6 border-2 border-dp-dark shadow-[4px_4px_0px_#1c1917] transform rotate-1">
+                    Question goes here?
+                </h2>
+
+                <!-- Options Grid -->
+                <div id="options-container" class="flex flex-col gap-4 mb-8">
+                    <!-- Options injected via JS -->
+                </div>
+
+                <!-- Spacer -->
+                <div class="flex-1"></div>
+
+                <!-- Feedback Area -->
+                <div id="feedback-area" class="hidden mb-6 p-4 typewriter text-sm font-bold border-2 border-current bg-white shadow-md">
+                    Feedback goes here
+                </div>
+
+            </div>
+
+            <!-- Bottom Action Bar -->
+            <div class="p-4 bg-white border-t-4 border-dp-dark shrink-0">
+                <button id="btn-next" onclick="handleNext()" disabled class="dp-btn text-lg">
+                    SUBMIT TO EDITOR
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULTS -->
+        <div id="screen-results" class="screen flex flex-col relative overflow-hidden bg-sky-600">
+            <!-- Sky Background for results -->
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.4)_0%,transparent_60%)] pointer-events-none"></div>
+
+            <header class="bg-sky-900 text-white p-4 shrink-0 text-center border-b border-sky-400 z-10">
+                <span class="font-base font-bold uppercase tracking-widest text-xs text-sky-200">PUBLISHING COMPLETE</span>
+            </header>
+
+            <div class="flex-1 flex flex-col items-center justify-center p-8 text-center z-10">
+                <div id="result-icon" class="text-8xl mb-6 drop-shadow-xl">🛡️</div>
+                <h1 id="result-title" class="text-4xl font-hero text-white uppercase tracking-widest mb-2 drop-shadow-md">Editor-in-Chief</h1>
+                <p id="result-subtitle" class="text-sm font-base font-bold text-sky-100 mb-8 uppercase tracking-widest border-b border-sky-400 pb-4 w-full">Accuracy: <span id="final-score" class="text-yellow-300 text-xl font-black">15</span> / 15</p>
+                
+                <div class="w-full bg-white p-6 border-4 border-black mb-10 rounded shadow-[8px_8px_0px_rgba(0,0,0,0.5)] transform -rotate-2">
+                    <p id="result-msg" class="font-news text-lg text-dp-dark leading-relaxed font-bold">
+                        "Incredible writing. You captured the symbol of hope perfectly."
+                    </p>
+                </div>
+
+                <button onclick="restartApp()" class="w-full bg-yellow-400 text-black border-4 border-black font-hero font-bold text-xl py-4 hover:bg-yellow-300 transition-colors uppercase tracking-widest rounded shadow-[4px_4px_0px_#000]">
+                    WRITE ANOTHER STORY
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. Questions Database ---
+        const questions = [
+            {
+                category: "Lexicon",
+                question: "If the military sees Superman as a 'threat', they think he is...",
+                options: ["A hero to save the day.", "A danger that can cause harm.", "A peaceful alien."],
+                correctIndex: 1,
+                explanation: "A threat is something or someone likely to cause damage or danger."
+            },
+            {
+                category: "Lexicon",
+                question: "What is a 'savior'?",
+                options: ["A person who saves someone from danger.", "A weapon used in wars.", "A reporter who writes news."],
+                correctIndex: 0,
+                explanation: "The people in the building see Superman as their savior."
+            },
+            {
+                category: "Lexicon",
+                question: "What does it mean to feel like an 'outsider'?",
+                options: ["To feel very cold outside.", "To feel like you don't belong to a group.", "To travel to space."],
+                correctIndex: 1,
+                explanation: "An outsider is someone who feels isolated or different from the majority."
+            },
+            {
+                category: "Relative Clauses",
+                question: "Complete the headline: 'Lois Lane is the reporter ___ wrote the article.'",
+                options: ["which", "where", "who"],
+                correctIndex: 2,
+                explanation: "Use 'who' because Lois Lane is a person."
+            },
+            {
+                category: "Relative Clauses",
+                question: "Complete the headline: 'Krypton is the planet ___ was destroyed.'",
+                options: ["who", "which", "where"],
+                correctIndex: 1,
+                explanation: "Use 'which' to refer to a thing or a place acting as a subject."
+            },
+            {
+                category: "Relative Clauses",
+                question: "Complete the headline: 'Smallville is the town ___ Clark grew up.'",
+                options: ["where", "which", "whose"],
+                correctIndex: 0,
+                explanation: "Use 'where' to refer to a location where an action happens."
+            },
+            {
+                category: "Relative Clauses",
+                question: "Which sentence is grammatically correct?",
+                options: [
+                    "He is the alien whose powers are unlimited.",
+                    "He is the alien who powers are unlimited.",
+                    "He is the alien where powers are unlimited."
+                ],
+                correctIndex: 0,
+                explanation: "'Whose' is used to show possession (his powers)."
+            },
+            {
+                category: "Present Perfect",
+                question: "Which tense do we use to talk about life experiences without saying exactly WHEN they happened?",
+                options: ["Past Simple", "Present Perfect", "Present Continuous"],
+                correctIndex: 1,
+                explanation: "Present Perfect connects past experiences to the present."
+            },
+            {
+                category: "Present Perfect",
+                question: "Complete the interview question: '___ you ever felt lost on Earth?'",
+                options: ["Did", "Do", "Have"],
+                correctIndex: 2,
+                explanation: "We use 'Have you ever...' to ask about life experiences."
+            },
+            {
+                category: "Present Perfect",
+                question: "Complete: 'Superman ___ the world many times.'",
+                options: ["has saved", "saved", "have saved"],
+                correctIndex: 0,
+                explanation: "Superman (He) uses 'has' + past participle (saved)."
+            },
+            {
+                category: "Present Perfect",
+                question: "Complete: 'I ___ never seen a man fly before!'",
+                options: ["has", "did", "have"],
+                correctIndex: 2,
+                explanation: "With 'I', we use 'have' + past participle (seen)."
+            },
+            {
+                category: "Context",
+                question: "Why did the military point weapons at Superman?",
+                options: [
+                    "Because they knew he was friendly.",
+                    "Because they saw him as an invading threat.",
+                    "Because he attacked them first."
+                ],
+                correctIndex: 1,
+                explanation: "They didn't understand his intentions and saw his power as a threat."
+            },
+            {
+                category: "Context",
+                question: "What advice did his Earth father give him?",
+                options: [
+                    "To hide forever.",
+                    "To conquer the planet.",
+                    "To be a good man."
+                ],
+                correctIndex: 2,
+                explanation: "His human father taught him kindness and humanity."
+            },
+            {
+                category: "Relative Clauses",
+                question: "Rewrite using a relative clause: 'The man is flying. The man is wearing a cape.'",
+                options: [
+                    "The man who is wearing a cape is flying.",
+                    "The man which is wearing a cape is flying.",
+                    "The man where is flying is wearing a cape."
+                ],
+                correctIndex: 0,
+                explanation: "'Who' connects the person to the descriptive clause."
+            },
+            {
+                category: "Relative Clauses",
+                question: "Complete: 'This is the newspaper ___ printed the story.'",
+                options: ["who", "which", "where"],
+                correctIndex: 1,
+                explanation: "A newspaper is a thing, so we use 'which' (or 'that')."
+            }
+        ];
+
+        // --- 2. App State & Logic ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+        let selectedIdx = null;
+
+        function startQuiz() {
+            currentQuestionIndex = 0; score = 0;
+            switchScreen('screen-login', 'screen-quiz');
+            loadQuestion();
+        }
+
+        function switchScreen(oldId, newId) {
+            const oldScreen = document.getElementById(oldId);
+            const newScreen = document.getElementById(newId);
+            if(oldScreen) oldScreen.classList.replace('active', 'previous');
+            if(newScreen) {
+                newScreen.classList.remove('previous');
+                newScreen.classList.add('active');
+            }
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            selectedIdx = null;
+            const q = questions[currentQuestionIndex];
+            
+            const counter = document.getElementById('q-counter');
+            const category = document.getElementById('q-category');
+            const qText = document.getElementById('q-text');
+            const progressBar = document.getElementById('progress-bar');
+            
+            if(counter) counter.innerText = `${currentQuestionIndex + 1}/15`;
+            if(category) category.innerText = q.category;
+            if(qText) qText.innerText = q.question;
+            if(progressBar) progressBar.style.width = `${(currentQuestionIndex / 15) * 100}%`;
+            
+            const container = document.getElementById('options-container');
+            if(container) {
+                container.innerHTML = '';
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerText = opt;
+                    btn.onclick = () => selectOption(idx, btn);
+                    container.appendChild(btn);
+                });
+            }
+
+            const nextBtn = document.getElementById('btn-next');
+            if(nextBtn) {
+                nextBtn.disabled = true;
+                nextBtn.innerText = "SUBMIT TO EDITOR";
+            }
+            const fb = document.getElementById('feedback-area');
+            if(fb) fb.classList.add('hidden');
+        }
+
+        function selectOption(idx, btn) {
+            if(hasAnswered) return;
+            selectedIdx = idx;
+            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            const nextBtn = document.getElementById('btn-next');
+            if(nextBtn) nextBtn.disabled = false;
+        }
+
+        function handleNext() {
+            if(!hasAnswered) {
+                checkAnswer();
+            } else {
+                currentQuestionIndex++;
+                if(currentQuestionIndex < 15) loadQuestion();
+                else finishQuiz();
+            }
+        }
+
+        function checkAnswer() {
+            hasAnswered = true;
+            const q = questions[currentQuestionIndex];
+            const btns = document.querySelectorAll('.option-btn');
+            const fb = document.getElementById('feedback-area');
+            const nextBtn = document.getElementById('btn-next');
+
+            if(selectedIdx === q.correctIndex) {
+                score++;
+                if(btns[selectedIdx]) btns[selectedIdx].classList.add('correct');
+                if(fb) {
+                    fb.classList.remove('hidden');
+                    fb.className = "mb-6 p-4 typewriter text-sm font-bold border-2 border-green-600 text-green-800 bg-green-100 shadow-md";
+                    fb.innerText = "> FACT CHECK: " + q.explanation;
+                }
+            } else {
+                if(btns[selectedIdx]) btns[selectedIdx].classList.add('wrong');
+                if(btns[q.correctIndex]) btns[q.correctIndex].classList.add('correct');
+                if(fb) {
+                    fb.classList.remove('hidden');
+                    fb.className = "mb-6 p-4 typewriter text-sm font-bold border-2 border-red-600 text-red-800 bg-red-100 shadow-md";
+                    fb.innerText = "> TYPO DETECTED: " + q.explanation;
+                }
+            }
+            if(nextBtn) nextBtn.innerText = currentQuestionIndex === 14 ? "[ PUBLISH STORY ]" : "[ NEXT HEADLINE ]";
+        }
+
+        function finishQuiz() {
+            switchScreen('screen-quiz', 'screen-results');
+            const scoreEl = document.getElementById('final-score');
+            const titleEl = document.getElementById('result-title');
+            const iconEl = document.getElementById('result-icon');
+            const msgEl = document.getElementById('result-msg');
+            
+            if(scoreEl) scoreEl.innerText = score;
+            if(titleEl) {
+                if(score >= 13) {
+                    titleEl.innerText = "Pulitzer Winner";
+                    iconEl.innerText = "🏆";
+                    msgEl.innerText = "\"Incredible writing. Your grammar is bulletproof. The Daily Planet needs you!\"";
+                }
+                else if(score >= 8) {
+                    titleEl.innerText = "Reporter";
+                    iconEl.innerText = "📝";
+                    msgEl.innerText = "\"Good draft, but you need to double-check those Relative Clauses before publishing.\"";
+                }
+                else {
+                    titleEl.innerText = "Intern";
+                    iconEl.innerText = "☕";
+                    msgEl.innerText = "\"Did you even edit this? Review the Present Perfect and rewrite the entire article.\"";
+                }
+            }
+        }
+
+        function restartApp() { switchScreen('screen-results', 'screen-login'); }
+
+    </script>
+</body>
+</html>
